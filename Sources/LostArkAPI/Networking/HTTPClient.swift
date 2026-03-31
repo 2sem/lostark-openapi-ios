@@ -32,10 +32,11 @@ final class HTTPClient {
             throw LostArkError.networkError("Invalid response type")
         }
 
-        lastRateLimitInfo = RateLimitInfo.from(headers: httpResponse.allHeaderFields)
+        let responseRateLimitInfo = RateLimitInfo.from(headers: httpResponse.allHeaderFields)
 
         switch httpResponse.statusCode {
         case 200 ... 299:
+            lastRateLimitInfo = responseRateLimitInfo
             do {
                 return try JSONDecoder().decode(T.self, from: data)
             } catch {
@@ -46,7 +47,7 @@ final class HTTPClient {
         case 404:
             throw LostArkError.notFound
         case 429:
-            let resetAt = lastRateLimitInfo?.resetAt ?? Date().addingTimeInterval(60)
+            let resetAt = responseRateLimitInfo?.resetAt ?? Date().addingTimeInterval(60)
             throw LostArkError.rateLimitExceeded(resetAt: resetAt)
         default:
             let message = String(data: data, encoding: .utf8)

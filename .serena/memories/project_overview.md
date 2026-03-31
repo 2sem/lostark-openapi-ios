@@ -1,0 +1,1 @@
+LostArkAPI is a Swift Package Manager library for iOS 16+ and macOS 13+ that aims to provide a Swift SDK for the Lost Ark OpenAPI. Current structure is minimal: Sources/LostArkAPI contains configuration and error types, Tests/LostArkAPITests contains XCTest suites, and docs/plans contains an implementation plan. Tech stack: Swift 5.9, Foundation, XCTest, Swift Package Manager.

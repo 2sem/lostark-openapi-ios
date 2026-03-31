@@ -72,6 +72,60 @@ final class MarketAPITests: XCTestCase {
         XCTAssertEqual(items[0].id, 66102504)
     }
 
+    func test_recentTrades_postsRequest_andDecodesPage() async throws {
+        mockSession.stubbedData = """
+        {
+          "PageNo": 2,
+          "PageSize": 10,
+          "TotalCount": 1,
+          "Items": [
+            {
+              "Id": 66102504,
+              "Name": "명예의 파편 주머니(소)",
+              "Grade": "일반",
+              "Icon": "icon.png",
+              "BundleCount": 500,
+              "TradeRemainCount": 15,
+              "YDayAvgPrice": 0.5,
+              "RecentPrice": 1,
+              "CurrentMinPrice": 2
+            }
+          ]
+        }
+        """.data(using: .utf8)!
+        mockSession.stubbedResponse = makeResponse()
+
+        let request = MarketTradeRequest(
+            sort: .recentPrice,
+            categoryCode: 50000,
+            itemTier: 3,
+            itemGrade: "일반",
+            itemName: "명예의 파편",
+            characterClass: "워로드",
+            pageNo: 2,
+            sortCondition: .asc
+        )
+
+        let page = try await client.recentTrades(request)
+
+        XCTAssertEqual(page.pageNo, 2)
+        XCTAssertEqual(page.items?.first?.tradeRemainCount, 15)
+
+        guard let lastRequest = mockSession.lastRequest else {
+            return XCTFail("Expected request to be captured")
+        }
+
+        XCTAssertEqual(lastRequest.httpMethod, "POST")
+        XCTAssertEqual(lastRequest.url?.path, "/markets/trades")
+
+        let body = try XCTUnwrap(lastRequest.httpBody)
+        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        XCTAssertEqual(payload["Sort"] as? String, "RECENT_PRICE")
+        XCTAssertEqual(payload["SortCondition"] as? String, "ASC")
+        XCTAssertEqual(payload["PageNo"] as? Int, 2)
+        XCTAssertEqual(payload["ItemName"] as? String, "명예의 파편")
+    }
+
     private func makeResponse(statusCode: Int = 200) -> URLResponse {
         HTTPURLResponse(
             url: URL(string: "https://developer-lostark.game.onstove.com")!,

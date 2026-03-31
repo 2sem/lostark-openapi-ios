@@ -1,0 +1,1 @@
+Key commands: `swift test` to run all tests, `swift test --filter LostArkErrorTests` for Task 2 verification, `swift package resolve` to resolve package dependencies, `git status --short --branch` to inspect branch state. Darwin utilities available include `git`, `ls`, `pwd`, `open`, `pbcopy`, `xcodebuild`, and standard shell tools.

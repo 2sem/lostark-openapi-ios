@@ -1,0 +1,1 @@
+When a task is complete: run the task-specific Swift test command from the plan, review git status, and only then report completion. Before commit/PR, verify the relevant tests pass and keep `.serena/` changes on the same branch if they exist.

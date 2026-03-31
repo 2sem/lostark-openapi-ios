@@ -32,7 +32,8 @@ LostArkAPI wraps the official Lost Ark REST API into a clean Swift interface. Cr
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/<org>/lostark-openapi-ios.git", from: "1.0.0")
+    // TODO: Replace REPO_OWNER with this repository owner if your local clone has no git remote configured.
+    .package(url: "https://github.com/REPO_OWNER/lostark-openapi-ios.git", from: "1.0.0")
 ],
 targets: [
     .target(
@@ -327,7 +328,8 @@ The full-armory aggregate. All properties are optional since the API may omit se
 
 ## Error Handling
 
-All errors are thrown as `LostArkError`, which is `Equatable` for easy testing:
+All errors are thrown as `LostArkError`, which is `Equatable` for easy testing.
+Equality is defined for every case, and associated values are compared when present:
 
 ```swift
 do {
@@ -368,7 +370,12 @@ do {
 
 ## Rate Limiting
 
-The Lost Ark API allows **100 requests per minute** per API key. After every successful response, the SDK parses the `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` headers and exposes them via `client.lastRateLimitInfo`.
+The Lost Ark API allows **100 requests per minute** per API key. After each successful (2xx) response, the SDK parses `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`, then stores them in `client.lastRateLimitInfo`.
+
+`lastRateLimitInfo` is a **shared, client-level snapshot** (not request-scoped):
+
+- Failed responses do **not** replace the snapshot.
+- With concurrent requests, the last successful response to finish wins.
 
 ```swift
 let profile = try await client.armoryProfile(for: "아르떼미스")

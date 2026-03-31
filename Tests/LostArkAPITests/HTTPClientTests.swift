@@ -108,6 +108,45 @@ final class HTTPClientTests: XCTestCase {
         }
     }
 
+    func test_lastRateLimitInfo_keepsLastSuccessfulSnapshot_whenRequestFails() async throws {
+        mockSession.stubbedData = Data("{}".utf8)
+        mockSession.stubbedResponse = HTTPURLResponse(
+            url: config.baseURL,
+            statusCode: 200,
+            httpVersion: nil,
+            headerFields: [
+                "X-RateLimit-Limit": "100",
+                "X-RateLimit-Remaining": "90",
+                "X-RateLimit-Reset": "1700000000"
+            ]
+        )!
+
+        let _: EmptyResponse = try await client.execute(Endpoint(path: "/test-success"))
+
+        mockSession.stubbedData = Data()
+        mockSession.stubbedResponse = HTTPURLResponse(
+            url: config.baseURL,
+            statusCode: 404,
+            httpVersion: nil,
+            headerFields: [
+                "X-RateLimit-Limit": "100",
+                "X-RateLimit-Remaining": "12",
+                "X-RateLimit-Reset": "1800000000"
+            ]
+        )!
+
+        do {
+            let _: EmptyResponse = try await client.execute(Endpoint(path: "/test-not-found"))
+            XCTFail("Expected notFound error")
+        } catch LostArkError.notFound {
+            XCTAssertEqual(client.lastRateLimitInfo?.limit, 100)
+            XCTAssertEqual(client.lastRateLimitInfo?.remaining, 90)
+            XCTAssertEqual(client.lastRateLimitInfo?.resetAt, Date(timeIntervalSince1970: 1_700_000_000))
+        } catch {
+            XCTFail("Wrong error: \(error)")
+        }
+    }
+
     func test_execute_throwsRateLimitExceeded_on429() async {
         mockSession.stubbedData = Data()
         mockSession.stubbedResponse = HTTPURLResponse(

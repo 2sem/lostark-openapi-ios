@@ -1,0 +1,1 @@
+Swift codebase using small focused files, public API types in Sources/LostArkAPI, XCTest in Tests/LostArkAPITests. Prefer Foundation types, async/await per plan, Codable models, and concise Swift naming. Existing code should avoid unnecessary semicolons and follow standard Swift formatting.
