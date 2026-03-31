@@ -8,6 +8,10 @@ public final class LostArkClient {
     }
 
     init(httpClient: HTTPClient) {
-        self.httpClient = httpClient
+        self.httpClient = httpClient;
+    }
+
+    public var lastRateLimitInfo: RateLimitInfo? {
+        httpClient.lastRateLimitInfo;
     }
 }
