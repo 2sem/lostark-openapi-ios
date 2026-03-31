@@ -130,6 +130,18 @@ final class HTTPClientTests: XCTestCase {
             XCTFail("Wrong error: \(error)")
         }
     }
+
+    func test_execute_throws_httpError_on_500() async {
+        mockSession.stubbedData = "Internal Server Error".data(using: .utf8)!
+        mockSession.stubbedResponse = HTTPURLResponse(url: config.baseURL, statusCode: 500, httpVersion: nil, headerFields: nil)!
+
+        do {
+            let _: EmptyResponse = try await client.execute(Endpoint(path: "/test"))
+            XCTFail("Expected throw")
+        } catch LostArkError.httpError(let code, _) {
+            XCTAssertEqual(code, 500)
+        } catch { XCTFail("Wrong error: \(error)") }
+    }
 }
 
 private struct EmptyResponse: Codable {}
