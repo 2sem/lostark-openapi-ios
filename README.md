@@ -24,7 +24,7 @@ A zero-dependency Swift SDK for the official [Lost Ark OpenAPI](https://develope
 ### Xcode
 
 1. **File → Add Package Dependencies...**
-2. Paste this repository URL.
+2. Paste `https://github.com/2sem/lostark-openapi-ios.git`.
 3. Select **Up to Next Major Version** from `1.0.0`.
 4. Add `LostArkAPI` to your app target.
 
@@ -32,10 +32,7 @@ A zero-dependency Swift SDK for the official [Lost Ark OpenAPI](https://develope
 
 ```swift
 dependencies: [
-    // Safe default for initial/local setup when canonical remote owner is not finalized yet.
-    .package(path: "../lostark-openapi-ios")
-    // When your remote is ready, switch to:
-    // .package(url: "https://github.com/<owner>/lostark-openapi-ios.git", from: "1.0.0")
+    .package(url: "https://github.com/2sem/lostark-openapi-ios.git", from: "1.0.0")
 ],
 targets: [
     .target(
